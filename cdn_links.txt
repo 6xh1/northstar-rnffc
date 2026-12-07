@@ -1,0 +1,6 @@
+# MULTIPLIED LINKS (5 total across 1 sites via standard):
+https://cdn.jsdelivr.net/gh/6xh1/northstar-rnffc@main/v0001/northstar.svg
+https://raw.githubusercontent.com/6xh1/northstar-rnffc/main/v0002/northstar.svg
+https://cdn.jsdelivr.net/gh/6xh1/northstar-rnffc@main/v0003/northstar.svg
+https://raw.githubusercontent.com/6xh1/northstar-rnffc/main/v0004/northstar.svg
+https://cdn.jsdelivr.net/gh/6xh1/northstar-rnffc@main/v0005/northstar.svg
