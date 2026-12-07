@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+<title>NorthStar</title>
+<desc>Opens https://though-office-praise-vincent.trycloudflare.com/</desc>
+<style><![CDATA[
+:root{--ac:#3b6cff;--ac2:#8fb0ff;background:#070809;overflow:hidden}
+#w{position:fixed;inset:0}
+#l{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 110%,#0b1a3a 0,#070809 60%);color:#8a93a3;font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .3s}
+#l.gone{opacity:0;pointer-events:none}
+#l[hidden]{display:none}
+#c{position:relative;width:min(240px,60vw);display:grid;justify-items:center;gap:22px}
+.s{width:56px;height:56px;filter:drop-shadow(0 0 18px #3b6cff66);animation:spin 2.4s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.s{animation:none}}
+.err .s{animation:none}
+.n{font:700 15px/1 system-ui,sans-serif;letter-spacing:.42em;margin-right:-.42em;color:#e6ebf5}
+.b{width:100%;height:3px;background:#12161f;border-radius:99px;overflow:hidden}
+.p{height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .3s ease-out}
+.e{width:min(320px,90vw);text-align:center}
+.e[hidden]{display:none}
+.t{margin:0}
+.a{margin-top:12px;display:flex;gap:8px;justify-content:center}
+button,a.btn{font:600 13px system-ui,sans-serif;padding:7px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer;text-decoration:none}
+a.btn{background:#12161f;color:#e6ebf5}
+#f{position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0;background:#070809}
+]]></style>
+<foreignObject width="100%" height="100%">
+<div xmlns="http://www.w3.org/1999/xhtml" id="w"><div id="l"><div id="c">
+  <svg xmlns="http://www.w3.org/2000/svg" class="s" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-48 9-9 48 0 9 9 0 48-9 9-48 0-9-9Z" fill="#3b6cff"/><path d="M0-48 9-9 0 0Z M48 0 9 9 0 0Z M0 48-9 9 0 0Z M-48 0-9-9 0 0Z" fill="#8fb0ff"/><circle r="4" fill="#070809"/></svg>
+  <div class="n">NORTHSTAR</div>
+  <div class="b" role="progressbar" aria-label="Loading NorthStar" aria-valuemin="0" aria-valuemax="100"><div class="p" id="p"></div></div>
+  <div class="e" id="e" hidden=""><p class="t" id="t" aria-live="polite"></p><div class="a"><button id="retry" type="button">Try again</button><a class="btn" id="direct" target="_blank" rel="noopener">Open site</a></div></div>
+</div></div></div>
+</foreignObject>
+<script><![CDATA[
+(() => {
+  const SITE = "https://though-office-praise-vincent.trycloudflare.com/";
+  const HOST = "though-office-praise-vincent.trycloudflare.com";
+  const XHTML = 'http://www.w3.org/1999/xhtml';
+  const CONNECT_MS = 15000;  // reachability check
+  const GIVE_UP_MS = 30000;  // reveal the frame anyway after this long
+  const $ = id => document.getElementById(id);
+  const w = $('w'), l = $('l'), p = $('p'), t = $('t'), acts = $('e'), bar = document.querySelector('[role=progressbar]');
+  $('direct').setAttribute('href', SITE);
+  let frame = null, timers = [], cur = 0, trickle = null;
+  const show = (pc, text) => { cur = pc; p.style.width = pc + '%'; bar.setAttribute('aria-valuenow', Math.round(pc)); if (text != null) t.textContent = text; };
+  const clear = () => { timers.forEach(clearTimeout); timers = []; clearInterval(trickle); };
+  const creep = () => { clearInterval(trickle); trickle = setInterval(() => show(cur + (90 - cur) * 0.05), 200); };
+
+  async function reachable() {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), CONNECT_MS);
+    try { await fetch(SITE, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: ac.signal }); return true; }
+    catch (_) { return false; }
+    finally { clearTimeout(tm); }
+  }
+
+  // Keyboard shortcuts (Ctrl K, Alt T...) go to the page in the frame, so it keeps focus.
+  const focusFrame = () => { if (frame && l.hidden) { try { frame.focus(); frame.contentWindow.focus(); } catch (_) {} } };
+  window.addEventListener('focus', focusFrame);
+  const reveal = () => { clear(); show(100); l.classList.add('gone'); setTimeout(() => { l.hidden = true; focusFrame(); }, 300); };
+  const fail = () => {
+    clear(); l.classList.add('err'); if (frame) { frame.remove(); frame = null; }
+    show(0, 'Couldn\u2019t reach ' + HOST + '. It may be blocked on this network, or you\u2019re offline.');
+    acts.hidden = false;
+  };
+
+  function openFrame(check) {
+    if (frame) frame.remove();
+    let loaded = false, ok = null;
+    check.then(r => { ok = r; if (loaded) settle(); else if (!r) timers.push(setTimeout(() => { if (!loaded) fail(); }, 8000)); });
+    const settle = () => (ok === false ? fail() : ok === true ? reveal() : null);
+    frame = document.createElementNS(XHTML, 'iframe');
+    frame.id = 'f'; frame.title = 'NorthStar';
+    frame.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write; autoplay; microphone; camera; display-capture; gamepad; storage-access; geolocation');
+    frame.setAttribute('allowfullscreen', '');
+    frame.addEventListener('load', () => { if (loaded) return; loaded = true; show(Math.max(cur, 90)); settle(); });
+    frame.src = SITE;
+    w.insertBefore(frame, l);
+    timers.push(setTimeout(reveal, GIVE_UP_MS));
+  }
+
+  function run() {
+    clear(); acts.hidden = true; l.hidden = false; l.classList.remove('gone', 'err');
+    show(0); show(15); creep();
+    openFrame(reachable());
+  }
+  $('retry').addEventListener('click', run);
+  run();
+})();
+]]></script>
+</svg>
